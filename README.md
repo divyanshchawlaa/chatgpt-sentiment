@@ -19,6 +19,7 @@ The aim is to classify public posts into three sentiment categories: positive, n
 - Convert textual data into numerical features using TF-IDF.
 - Train and compare supervised machine-learning models.
 - Evaluate model performance using appropriate classification metrics.
+- Identify the strengths and limitations of the selected model.
 
 ## 4. Dataset
 
@@ -36,7 +37,7 @@ The dataset includes tweet text and sentiment information. The sentiment labels 
 
 ### Final filtered dataset
 
-Following duplicate removal, conflicting-label exclusion and education-related keyword filtering, the current modelling dataset contains **14,307 records**.
+Following duplicate removal, conflicting-label exclusion and education-related keyword filtering, the modelling dataset contains **14,307 records**.
 
 | Split | Records |
 |---|---:|
@@ -52,10 +53,11 @@ Following duplicate removal, conflicting-label exclusion and education-related k
 | Negative | 6,457 | 45.13% |
 | Positive | 4,129 | 28.86% |
 | Neutral | 3,721 | 26.01% |
+| **Total** | **14,307** | **100%** |
 
 ## 5. Data Preparation and Cleaning
 
-The following preprocessing and data-quality checks have been completed:
+The following preprocessing and data-quality checks were completed:
 
 1. Loaded and inspected the original dataset.
 2. Examined sentiment labels and their numerical mapping.
@@ -76,6 +78,7 @@ The preliminary audit produced the following results:
 | Relevant | 73 | 73% |
 | Ambiguous | 15 | 15% |
 | Irrelevant | 12 | 12% |
+| **Total** | **100** | **100%** |
 
 These results represent a preliminary assessment of a 100-post sample, rather than a verified annotation of the entire dataset.
 
@@ -86,22 +89,42 @@ These results represent a preliminary assessment of a 100-post sample, rather th
 - No overlapping tweet texts between training, validation and test sets.
 - All three sentiment classes are represented in each split.
 
-## 6. Planned Machine-Learning Approach
+## 6. Machine-Learning Approach
 
-The project will use supervised multiclass classification.
+The project uses supervised multiclass classification to predict whether a post expresses positive, negative or neutral sentiment.
 
-**Text representation:**
-- Term Frequency–Inverse Document Frequency (TF-IDF)
+### Text representation: TF-IDF
 
-**Planned classification algorithms:**
+Term Frequency–Inverse Document Frequency (TF-IDF) was used to convert textual posts into numerical features suitable for machine-learning algorithms.
+
+The vectoriser was configured with:
+
+| Parameter | Value |
+|---|---|
+| Maximum features | 10,000 |
+| N-gram range | (1, 2) |
+| Minimum document frequency | 2 |
+| Maximum document frequency | 0.95 |
+| Sublinear term frequency | True |
+
+Unigrams and bigrams were included to capture individual words as well as two-word expressions.
+
+### Classification algorithms
+
+Two supervised machine-learning algorithms were implemented:
+
 - Multinomial Naive Bayes
 - Logistic Regression
 
-Both models will be trained and evaluated using the same dataset splits to support a fair comparison.
+Both algorithms were evaluated using the same training data and Stratified 10-fold Cross-Validation.
 
-## 7. Model Evaluation
+TF-IDF vectorisation was included inside each model pipeline to ensure that the vocabulary and inverse document frequencies were learned separately within each training fold, preventing information leakage during cross-validation.
 
-The models will be evaluated using:
+## 7. Model Evaluation and Comparison
+
+### Evaluation metrics
+
+The following metrics were used:
 
 - Accuracy
 - Precision
@@ -109,28 +132,91 @@ The models will be evaluated using:
 - Macro F1-score
 - Confusion matrix
 
-Macro F1-score will be particularly useful because the sentiment classes are not equally represented.
+Macro F1-score was particularly important because the three sentiment classes are not equally represented. It gives equal importance to each class when calculating the average F1-score.
 
-### Model Development and Comparison
+### 7.1 Initial model comparison
 
-Two machine-learning algorithms were initially evaluated: Multinomial Naive Bayes and Logistic Regression. Both used TF-IDF text features and Stratified 10-fold Cross-Validation.
+Stratified 10-fold Cross-Validation was used to compare Multinomial Naive Bayes and Logistic Regression.
 
-The initial comparison showed that Logistic Regression achieved a higher macro F1-score (0.6405) than Multinomial Naive Bayes (0.5295). Therefore, Logistic Regression was selected for further experimentation.
+The training dataset was divided into ten stratified folds. Each fold was used once for evaluation, while the remaining nine folds were used for training.
 
-Two Logistic Regression configurations were subsequently compared:
+The average results were:
+
+| Metric | Multinomial Naive Bayes | Logistic Regression |
+|---|---:|---:|
+| Accuracy | 0.6248 | 0.6692 |
+| Macro Precision | 0.6029 | 0.6403 |
+| Macro Recall | 0.5576 | 0.6420 |
+| Macro F1-score | 0.5295 | 0.6405 |
+
+Logistic Regression achieved a higher macro F1-score than Multinomial Naive Bayes. It was therefore selected for further experimentation.
+
+### 7.2 Logistic Regression configuration comparison
+
+Two Logistic Regression configurations were compared:
 
 - **Balanced:** `class_weight="balanced"`
 - **Unbalanced:** `class_weight=None`
 
-The balanced configuration achieved a macro F1-score of 0.6405, compared with 0.6225 for the unbalanced configuration. Although the unbalanced model achieved slightly higher accuracy (0.6795 versus 0.6692), the balanced model performed better in macro F1 and neutral sentiment classification.
+The comparison produced the following results:
 
-The out-of-fold classification results showed that balanced Logistic Regression achieved an F1-score of 0.46 for neutral sentiment, compared with 0.38 for the unbalanced model.
+| Metric | Unbalanced | Balanced |
+|---|---:|---:|
+| Accuracy | 0.6795 | 0.6692 |
+| Macro Precision | 0.6481 | 0.6403 |
+| Macro Recall | 0.6285 | 0.6420 |
+| Macro F1-score | 0.6225 | 0.6405 |
 
-Based on the project's objective of classifying negative, neutral and positive sentiment with balanced performance across classes, balanced Logistic Regression was selected for further evaluation.
+Although the unbalanced configuration achieved slightly higher accuracy and precision, balanced Logistic Regression achieved better macro recall and macro F1-score.
 
-**Current status:** Model selection completed provisionally. Final evaluation on the untouched test dataset is pending.
+The out-of-fold classification results also showed differences between the individual sentiment classes:
 
-## 8. Project Structure
+| Sentiment | Balanced F1-score | Unbalanced F1-score |
+|---|---:|---:|
+| Negative | 0.78 | 0.79 |
+| Neutral | 0.46 | 0.38 |
+| Positive | 0.68 | 0.69 |
+
+Balanced Logistic Regression performed better when identifying neutral sentiment. This was particularly important because neutral classification was the weakest area in the initial experiments.
+
+Based on the project's objective of achieving balanced performance across all three sentiment categories, **balanced Logistic Regression was selected as the final model configuration**.
+
+## 8. Final Model Evaluation
+
+After model selection, the training and validation datasets were combined, resulting in 11,210 records.
+
+The selected balanced Logistic Regression pipeline was retrained on this combined dataset.
+
+The test dataset, containing 3,097 records, was kept separate and used for the final evaluation.
+
+### Final test results
+
+| Metric | Score |
+|---|---:|
+| Accuracy | 0.6949 |
+| Macro Precision | 0.6643 |
+| Macro Recall | 0.6645 |
+| Macro F1-score | 0.6644 |
+
+### Classification performance by sentiment
+
+| Sentiment | Precision | Recall | F1-score | Support |
+|---|---:|---:|---:|---:|
+| Negative | 0.80 | 0.81 | 0.81 | 1,423 |
+| Neutral | 0.49 | 0.48 | 0.49 | 800 |
+| Positive | 0.70 | 0.70 | 0.70 | 874 |
+
+### Results interpretation
+
+The final model achieved an accuracy of approximately 69.49% and a macro F1-score of 66.44% on the test dataset.
+
+The strongest classification performance was achieved for negative sentiment, followed by positive sentiment.
+
+Neutral sentiment remained the most challenging category, with an F1-score of 0.49. This suggests that the model has difficulty distinguishing neutral posts from posts expressing more clearly positive or negative opinions.
+
+The results demonstrate that TF-IDF combined with Logistic Regression can identify sentiment in education-related public posts about ChatGPT with moderate overall performance. However, the differences between the individual sentiment classes highlight opportunities for further improvement.
+
+## 9. Project Structure
 
 ```text
 chatgpt-sentiment/
@@ -140,7 +226,8 @@ chatgpt-sentiment/
 │   └── processed/
 │
 ├── notebooks/
-│   └── 01_data_inspection.ipynb
+│   ├── 01_data_inspection.ipynb
+│   └── 02_model_training.ipynb
 │
 ├── results/
 │   ├── figures/
@@ -151,7 +238,9 @@ chatgpt-sentiment/
 └── README.md
 ```
 
-## 9. Technologies Used
+The raw and processed datasets are excluded from GitHub through `.gitignore`.
+
+## 10. Technologies Used
 
 - Python
 - Pandas
@@ -161,11 +250,13 @@ chatgpt-sentiment/
 - Seaborn
 - Hugging Face Datasets
 - Jupyter Notebook
+- Visual Studio Code
 - Git and GitHub
 
-## 10. Current Project Status
+## 11. Current Project Status
 
-**Completed:**
+### Completed
+
 - Project setup and environment configuration.
 - Initial dataset inspection.
 - Sentiment label analysis.
@@ -174,27 +265,41 @@ chatgpt-sentiment/
 - Education-related keyword filtering.
 - Preliminary manual relevance audit.
 - Data-quality and split-leakage checks.
-
-**In Progress:**
 - TF-IDF feature extraction.
-- Machine-learning model implementation.
-- Model evaluation and comparison.
-- Results visualisation and interpretation.
+- Multinomial Naive Bayes implementation.
+- Logistic Regression implementation.
+- Stratified 10-fold Cross-Validation.
+- Model comparison and class-weight experimentation.
+- Final model selection.
+- Final training and test evaluation.
+- Classification performance analysis.
 
-## 11. Limitations
+### Remaining work
 
-The dataset was originally collected and labelled before this project. Its sentiment labels have not yet been independently verified by human annotators.
+- Complete and organise final result visualisations.
+- Finalise technical documentation.
+- Prepare the final project report.
+- Prepare the project presentation.
+- Complete final code and GitHub checks.
+- Prepare for the project demonstration and viva.
 
-Education-related posts are selected using keyword-based filtering, which may include irrelevant posts or exclude relevant posts that do not contain the selected keywords.
+## 12. Limitations
 
-The manual relevance audit is based on a sample of 100 posts and should not be interpreted as a complete validation of the filtered dataset.
+The dataset was originally collected and labelled before this project. Its sentiment labels have not been independently verified by human annotators.
 
-These limitations will be considered when interpreting the final model results.
+Education-related posts were selected using keyword-based filtering. This method may include irrelevant posts or exclude relevant posts that do not contain the selected keywords.
 
-## 12. Author
+The manual relevance audit was based on a sample of 100 posts and should not be interpreted as a complete validation of the filtered dataset.
 
-**Divyansh Chawla**  
-BSc Computer Science
+The model also demonstrates weaker performance in identifying neutral sentiment compared with negative and positive sentiment.
+
+These limitations should be considered when interpreting the final classification results. The model predicts sentiment based on patterns learned from the available dataset and does not establish the actual opinions of the wider population.
+
+## 13. Author
+
+**Divyansh Chawla**
+
+BSc Computer Science  
 GISMA University of Applied Sciences, Berlin
 
 **Module:** B198c8 – End-to-End Computer Science Project
