@@ -19,7 +19,7 @@ The aim is to classify public posts into three sentiment categories: positive, n
 - Convert textual data into numerical features using TF-IDF.
 - Train and compare supervised machine-learning models.
 - Evaluate model performance using appropriate classification metrics.
-- Identify the strengths and limitations of the selected model.
+- Analyse the strengths and limitations of the selected model.
 
 ## 4. Dataset
 
@@ -116,9 +116,9 @@ Two supervised machine-learning algorithms were implemented:
 - Multinomial Naive Bayes
 - Logistic Regression
 
-Both algorithms were evaluated using the same training data and Stratified 10-fold Cross-Validation.
+Both algorithms were evaluated using the training dataset and Stratified 10-fold Cross-Validation.
 
-TF-IDF vectorisation was included inside each model pipeline to ensure that the vocabulary and inverse document frequencies were learned separately within each training fold, preventing information leakage during cross-validation.
+TF-IDF vectorisation was included inside each model pipeline to ensure that vocabulary and inverse document frequencies were learned separately within each training fold, preventing information leakage during cross-validation.
 
 ## 7. Model Evaluation and Comparison
 
@@ -149,7 +149,7 @@ The average results were:
 | Macro Recall | 0.5576 | 0.6420 |
 | Macro F1-score | 0.5295 | 0.6405 |
 
-Logistic Regression achieved a higher macro F1-score than Multinomial Naive Bayes. It was therefore selected for further experimentation.
+Logistic Regression achieved a higher macro F1-score than Multinomial Naive Bayes and was selected for further experimentation.
 
 ### 7.2 Logistic Regression configuration comparison
 
@@ -169,7 +169,7 @@ The comparison produced the following results:
 
 Although the unbalanced configuration achieved slightly higher accuracy and precision, balanced Logistic Regression achieved better macro recall and macro F1-score.
 
-The out-of-fold classification results also showed differences between the individual sentiment classes:
+The out-of-fold classification results also showed differences between individual sentiment classes:
 
 | Sentiment | Balanced F1-score | Unbalanced F1-score |
 |---|---:|---:|
@@ -216,7 +216,41 @@ Neutral sentiment remained the most challenging category, with an F1-score of 0.
 
 The results demonstrate that TF-IDF combined with Logistic Regression can identify sentiment in education-related public posts about ChatGPT with moderate overall performance. However, the differences between the individual sentiment classes highlight opportunities for further improvement.
 
-## 9. Project Structure
+## 9. Results Visualisations
+
+Five figures were generated to support the analysis and interpretation of the results.
+
+### 9.1 Sentiment distribution
+
+Shows the distribution of negative, neutral and positive posts in the education-related dataset.
+
+![Sentiment Distribution](results/figures/sentiment_distribution.png)
+
+### 9.2 Machine-learning model comparison
+
+Compares the mean accuracy and macro F1-score of Multinomial Naive Bayes and Logistic Regression using Stratified 10-fold Cross-Validation.
+
+![Model Comparison](results/figures/model_comparison.png)
+
+### 9.3 Final classification performance
+
+Illustrates precision, recall and F1-score for negative, neutral and positive sentiment on the final test dataset.
+
+![Final Classification Performance](results/figures/final_classification_performance.png)
+
+### 9.4 Final test confusion matrix
+
+Shows the relationship between actual sentiment labels and the predictions made by the final Logistic Regression model on the test dataset.
+
+![Final Test Confusion Matrix](results/figures/final_test_confusion_matrix.png)
+
+### 9.5 Validation confusion matrix
+
+Shows the classification performance of Logistic Regression on the separate validation dataset during model development.
+
+![Validation Confusion Matrix](results/figures/logistic_regression_validation_cm.png)
+
+## 10. Project Structure
 
 ```text
 chatgpt-sentiment/
@@ -231,6 +265,12 @@ chatgpt-sentiment/
 │
 ├── results/
 │   ├── figures/
+│   │   ├── sentiment_distribution.png
+│   │   ├── model_comparison.png
+│   │   ├── final_classification_performance.png
+│   │   ├── final_test_confusion_matrix.png
+│   │   └── logistic_regression_validation_cm.png
+│   │
 │   └── metrics/
 │
 ├── .gitignore
@@ -240,7 +280,7 @@ chatgpt-sentiment/
 
 The raw and processed datasets are excluded from GitHub through `.gitignore`.
 
-## 10. Technologies Used
+## 11. Technologies Used
 
 - Python
 - Pandas
@@ -253,7 +293,7 @@ The raw and processed datasets are excluded from GitHub through `.gitignore`.
 - Visual Studio Code
 - Git and GitHub
 
-## 11. Current Project Status
+## 12. Current Project Status
 
 ### Completed
 
@@ -273,17 +313,18 @@ The raw and processed datasets are excluded from GitHub through `.gitignore`.
 - Final model selection.
 - Final training and test evaluation.
 - Classification performance analysis.
+- Results visualisation and figure generation.
+- Project README documentation.
 
 ### Remaining work
 
-- Complete and organise final result visualisations.
-- Finalise technical documentation.
-- Prepare the final project report.
+- Final code and notebook review.
+- Complete academic project report.
 - Prepare the project presentation.
-- Complete final code and GitHub checks.
+- Complete final GitHub checks.
 - Prepare for the project demonstration and viva.
 
-## 12. Limitations
+## 13. Limitations
 
 The dataset was originally collected and labelled before this project. Its sentiment labels have not been independently verified by human annotators.
 
@@ -295,7 +336,7 @@ The model also demonstrates weaker performance in identifying neutral sentiment 
 
 These limitations should be considered when interpreting the final classification results. The model predicts sentiment based on patterns learned from the available dataset and does not establish the actual opinions of the wider population.
 
-## 13. Author
+## 14. Author
 
 **Divyansh Chawla**
 
