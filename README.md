@@ -111,6 +111,25 @@ The models will be evaluated using:
 
 Macro F1-score will be particularly useful because the sentiment classes are not equally represented.
 
+### Model Development and Comparison
+
+Two machine-learning algorithms were initially evaluated: Multinomial Naive Bayes and Logistic Regression. Both used TF-IDF text features and Stratified 10-fold Cross-Validation.
+
+The initial comparison showed that Logistic Regression achieved a higher macro F1-score (0.6405) than Multinomial Naive Bayes (0.5295). Therefore, Logistic Regression was selected for further experimentation.
+
+Two Logistic Regression configurations were subsequently compared:
+
+- **Balanced:** `class_weight="balanced"`
+- **Unbalanced:** `class_weight=None`
+
+The balanced configuration achieved a macro F1-score of 0.6405, compared with 0.6225 for the unbalanced configuration. Although the unbalanced model achieved slightly higher accuracy (0.6795 versus 0.6692), the balanced model performed better in macro F1 and neutral sentiment classification.
+
+The out-of-fold classification results showed that balanced Logistic Regression achieved an F1-score of 0.46 for neutral sentiment, compared with 0.38 for the unbalanced model.
+
+Based on the project's objective of classifying negative, neutral and positive sentiment with balanced performance across classes, balanced Logistic Regression was selected for further evaluation.
+
+**Current status:** Model selection completed provisionally. Final evaluation on the untouched test dataset is pending.
+
 ## 8. Project Structure
 
 ```text
