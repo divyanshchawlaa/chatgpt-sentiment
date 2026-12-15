@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv-distilbert/
 venv/
 .ipynb_checkpoints/
 data/raw/*
@@ -8,3 +9,5 @@ data/processed/*
 .DS_Store
 .env
 .vscode/
+models/distilbert_sentiment/
+models/distilbert_sentiment_negative_refined/

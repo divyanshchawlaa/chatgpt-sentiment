@@ -1,0 +1,4 @@
+text,prediction,negative,neutral,positive
+ChatGPT is an amazing tool that makes learning programming much easier.,positive,0.0049,0.0161,0.979
+ChatGPT is damaging education and making students dependent on artificial intelligence.,neutral,0.406,0.535,0.059
+ChatGPT is an artificial intelligence chatbot developed by OpenAI.,positive,0.0309,0.3939,0.5752

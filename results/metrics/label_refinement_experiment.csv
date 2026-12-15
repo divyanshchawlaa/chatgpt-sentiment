@@ -1,0 +1,3 @@
+Model,Accuracy,Macro F1,Neutral F1
+Original char_wb,0.7121621622,0.6858633084,0.5153374233
+Combined label-refined candidate,0.7130630630630631,0.6861060917942252,0.5128660159716061
