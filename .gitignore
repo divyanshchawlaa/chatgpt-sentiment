@@ -11,3 +11,5 @@ data/processed/*
 .vscode/
 models/distilbert_sentiment/
 models/distilbert_sentiment_negative_refined/
+
+models/sentiment_pipeline.joblib
